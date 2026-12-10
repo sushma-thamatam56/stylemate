@@ -3,13 +3,11 @@ import { useState, useEffect } from 'react'
 
 function OutfitCreator() {
 
-  // Get clothing from My Wardrobe
   const [clothes] = useState(() => {
     const saved = localStorage.getItem('myClothes')
     return saved ? JSON.parse(saved) : []
   })
 
-  // Get saved outfits
   const [outfits, setOutfits] = useState(() => {
     const saved = localStorage.getItem('myOutfits')
     return saved ? JSON.parse(saved) : []
@@ -21,7 +19,6 @@ function OutfitCreator() {
   const [shoes, setShoes] = useState('')
   const [accessories, setAccessories] = useState([])
 
-  // Save outfits in Local Storage
   useEffect(() => {
     localStorage.setItem('myOutfits', JSON.stringify(outfits))
   }, [outfits])
@@ -31,6 +28,26 @@ function OutfitCreator() {
   const dresses = clothes.filter(item => item.category === 'Dresses')
   const shoeItems = clothes.filter(item => item.category === 'Shoes')
   const accessoryItems = clothes.filter(item => item.category === 'Accessories')
+
+  // Find clothing item using its ID
+  function getClothing(id) {
+    return clothes.find(item => item.id === Number(id))
+  }
+
+  // Generate a meaningful outfit name
+  function generateOutfitName(outfit) {
+    const mainItems = outfit.dress
+      ? [getClothing(outfit.dress)]
+      : [getClothing(outfit.top), getClothing(outfit.bottom)]
+
+    const names = mainItems
+      .filter(Boolean)
+      .map(item => item.name)
+
+    return names.length > 0
+      ? names.join(' + ')
+      : 'My Outfit'
+  }
 
   // Handle accessory selection
   function handleAccessory(id) {
@@ -59,6 +76,8 @@ function OutfitCreator() {
       favorite: false
     }
 
+    newOutfit.name = generateOutfitName(newOutfit)
+
     setOutfits(prev => [...prev, newOutfit])
 
     setTop('')
@@ -67,7 +86,7 @@ function OutfitCreator() {
     setShoes('')
     setAccessories([])
 
-    alert('Outfit saved successfully!')
+    alert(`"${newOutfit.name}" saved successfully!`)
   }
 
   // Delete outfit
@@ -84,11 +103,6 @@ function OutfitCreator() {
           : item
       )
     )
-  }
-
-  // Find clothing item using its ID
-  function getClothing(id) {
-    return clothes.find(item => item.id === Number(id))
   }
 
   // Preview component
@@ -249,6 +263,10 @@ function OutfitCreator() {
 
           return (
             <div className="saved-outfit-card" key={outfit.id}>
+
+              <h3 className="saved-outfit-name">
+                {outfit.name || generateOutfitName(outfit)}
+              </h3>
 
               <div className="saved-outfit-images">
                 {itemIds.map(id => (

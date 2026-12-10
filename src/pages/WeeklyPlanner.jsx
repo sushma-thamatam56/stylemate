@@ -13,24 +13,20 @@ function WeeklyPlanner() {
     'Sunday'
   ]
 
-  // Get saved outfits
   const [outfits] = useState(() => {
     const saved = localStorage.getItem('myOutfits')
     return saved ? JSON.parse(saved) : []
   })
 
-  // Get weekly plan
   const [weeklyPlan, setWeeklyPlan] = useState(() => {
     const saved = localStorage.getItem('myWeeklyPlan')
     return saved ? JSON.parse(saved) : {}
   })
 
-  // Save weekly plan
   useEffect(() => {
     localStorage.setItem('myWeeklyPlan', JSON.stringify(weeklyPlan))
   }, [weeklyPlan])
 
-  // Get clothing items
   const clothes = JSON.parse(
     localStorage.getItem('myClothes') || '[]'
   )
@@ -39,7 +35,24 @@ function WeeklyPlanner() {
     return clothes.find(item => item.id === Number(id))
   }
 
-  // Assign outfit to a day
+  // Generate meaningful outfit name
+  function getOutfitName(outfit) {
+
+    if (outfit.name) return outfit.name
+
+    const mainItems = outfit.dress
+      ? [getClothing(outfit.dress)]
+      : [getClothing(outfit.top), getClothing(outfit.bottom)]
+
+    const names = mainItems
+      .filter(Boolean)
+      .map(item => item.name)
+
+    return names.length > 0
+      ? names.join(' + ')
+      : 'My Outfit'
+  }
+
   function assignOutfit(day, outfitId) {
     setWeeklyPlan(prev => ({
       ...prev,
@@ -47,7 +60,6 @@ function WeeklyPlanner() {
     }))
   }
 
-  // Remove planned outfit
   function removeOutfit(day) {
     setWeeklyPlan(prev => {
       const updated = { ...prev }
@@ -56,7 +68,6 @@ function WeeklyPlanner() {
     })
   }
 
-  // Get outfit by ID
   function getOutfit(id) {
     return outfits.find(item => item.id === Number(id))
   }
@@ -72,6 +83,7 @@ function WeeklyPlanner() {
         <h2>
           {Object.keys(weeklyPlan).length} / 7 Days Planned
         </h2>
+
         <div className="progress-bar">
           <div
             className="progress-fill"
@@ -101,7 +113,7 @@ function WeeklyPlanner() {
 
                 {outfits.map(outfit => (
                   <option key={outfit.id} value={outfit.id}>
-                    Outfit #{outfit.id}
+                    {getOutfitName(outfit)}
                   </option>
                 ))}
 
@@ -111,6 +123,10 @@ function WeeklyPlanner() {
 
                 <div className="planned-outfit">
 
+                  <h3 className="planned-outfit-name">
+                    {getOutfitName(selectedOutfit)}
+                  </h3>
+
                   <div className="planned-outfit-images">
 
                     {[
@@ -118,7 +134,7 @@ function WeeklyPlanner() {
                       selectedOutfit.bottom,
                       selectedOutfit.dress,
                       selectedOutfit.shoes,
-                      ...selectedOutfit.accessories
+                      ...(selectedOutfit.accessories || [])
                     ].filter(Boolean).map(id => {
 
                       const item = getClothing(id)
